@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow | Task Manager</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <span class="logo-icon">✓</span>
+                <h2>TaskFlow</h2>
+            </div>
+
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <nav>
+                <a href="#" class="nav-item active">
+                    <span>▦</span> Dashboard
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <p>My Personal Workspace</p>
+                <small>TaskFlow v1.0</small>
+            </div>
+
+        </aside>
+
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">Workspace / Dashboard</p>
+                    <h1>My Tasks</h1>
+                </div>
+
+                <div class="user-avatar">User</div>
+            </header>
+
+
+            <!-- Statistics -->
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Total Tasks</p>
+                    <h2 id="total-count">0</h2>
+                    <span>All your tasks</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Pending</p>
+                    <h2 id="pending-count">0</h2>
+                    <span>Still to complete</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Completed</p>
+                    <h2 id="completed-count">0</h2>
+                    <span>Successfully finished</span>
+                </div>
+
+            </section>
+
+
+            <!-- Task section -->
+            <section class="task-section">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>My Task List</h2>
+                        <p>Manage and organize your daily activities.</p>
+                    </div>
+
+                    <button id="add-task-button" class="primary-button">
+                        + Add Task
+                    </button>
+                </div>
+
+
+                <!-- Task filters -->
+                <div class="filters">
+
+                    <button class="filter-button active" data-filter="all">
+                        All Tasks
+                    </button>
+
+                    <button class="filter-button" data-filter="pending">
+                        Pending
+                    </button>
+
+                    <button class="filter-button" data-filter="completed">
+                        Completed
+                    </button>
+
+                </div>
+
+
+                <!-- New task form -->
+                <form id="task-form" class="task-form hidden">
+
+                    <h3>Create a New Task</h3>
+
+                    <label for="task-title">Task Title</label>
+
+                    <input
+                        type="text"
+                        id="task-title"
+                        placeholder="What needs to be done?"
+                        maxlength="100"
+                        required
+                    >
+
+                    <label for="task-description">Description</label>
+
+                    <textarea
+                        id="task-description"
+                        placeholder="Add some details..."
+                        rows="3"
+                    ></textarea>
+
+                    <div class="form-actions">
+                        <button type="button" id="cancel-button" class="secondary-button">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="primary-button">
+                            Create Task
+                        </button>
+                    </div>
+
+                </form>
+
+
+                <!-- Tasks will appear here -->
+                <div id="task-list" class="task-list">
+
+                    <p class="loading-message">Loading tasks...</p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="/script.js"></script>
+
+</body>
+</html>

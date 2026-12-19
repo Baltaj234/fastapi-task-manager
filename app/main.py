@@ -1,0 +1,126 @@
+
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
+
+from . import models, schemas
+from .database import engine, get_db
+
+
+# Create database tables
+models.Base.metadata.create_all(bind=engine)
+
+
+# Create the FastAPI application
+app = FastAPI(
+    title="Task Manager API",
+    description="A beginner-friendly task management API",
+    version="1.0.0"
+)
+
+
+# -------------------------
+# API ROUTES
+# -------------------------
+
+
+# GET: Retrieve all tasks
+@app.get("/api/tasks", response_model=list[schemas.TaskResponse])
+def get_tasks(
+    completed: bool | None = None,
+    db: Session = Depends(get_db)
+):
+
+    query = db.query(models.Task)
+
+    # Filter tasks if a completion status was provided
+    if completed is not None:
+        query = query.filter(models.Task.completed == completed)
+
+    return query.order_by(models.Task.id.desc()).all()
+
+
+# GET: Retrieve one task
+@app.get("/api/tasks/{task_id}", response_model=schemas.TaskResponse)
+def get_task(task_id: int, db: Session = Depends(get_db)):
+
+    task = db.query(models.Task).filter(
+        models.Task.id == task_id
+    ).first()
+
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    return task
+
+
+# POST: Create a task
+@app.post(
+    "/api/tasks",
+    response_model=schemas.TaskResponse,
+    status_code=201
+)
+def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
+
+    new_task = models.Task(
+        title=task.title,
+        description=task.description
+    )
+
+    db.add(new_task)
+    db.commit()
+    db.refresh(new_task)
+
+    return new_task
+
+
+# PUT: Update an existing task
+@app.put("/api/tasks/{task_id}", response_model=schemas.TaskResponse)
+def update_task(
+    task_id: int,
+    task_data: schemas.TaskUpdate,
+    db: Session = Depends(get_db)
+):
+
+    task = db.query(models.Task).filter(
+        models.Task.id == task_id
+    ).first()
+
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    # Get only the fields the user actually supplied
+    update_data = task_data.model_dump(exclude_unset=True)
+
+    for key, value in update_data.items():
+        setattr(task, key, value)
+
+    db.commit()
+    db.refresh(task)
+
+    return task
+
+
+# DELETE: Delete a task
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: int, db: Session = Depends(get_db)):
+
+    task = db.query(models.Task).filter(
+        models.Task.id == task_id
+    ).first()
+
+    if task is None:
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    db.delete(task)
+    db.commit()
+
+    return {"message": "Task deleted successfully"}
+
+
+# -------------------------
+# FRONTEND
+# -------------------------
+
+# Serve our frontend files
+app.mount("/", StaticFiles(directory="static", html=True), name="static")
