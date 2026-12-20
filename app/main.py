@@ -1,6 +1,7 @@
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from . import models, schemas
@@ -36,6 +37,7 @@ app = FastAPI(
 @app.get("/api/tasks", response_model=list[schemas.TaskResponse])
 def get_tasks(
     completed: bool | None = None,
+    search: str | None = Query(default=None, max_length=200),
     db: Session = Depends(get_db)
 ):
 
@@ -44,6 +46,21 @@ def get_tasks(
     # Filter tasks if a completion status was provided
     if completed is not None:
         query = query.filter(models.Task.completed == completed)
+
+    # Search on the database side so the browser only receives matching tasks.
+    # Escape LIKE wildcards so user input is treated as literal text.
+    search_term = (search or "").strip()
+    if search_term:
+        escaped_term = (
+            search_term.replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        )
+        pattern = f"%{escaped_term}%"
+        query = query.filter(or_(
+            models.Task.title.ilike(pattern, escape="\\"),
+            models.Task.description.ilike(pattern, escape="\\")
+        ))
 
     return query.order_by(models.Task.id.desc()).all()
 

@@ -12,8 +12,11 @@ const cancelButton = document.getElementById("cancel-button");
 const titleInput = document.getElementById("task-title");
 const descriptionInput = document.getElementById("task-description");
 const priorityInput = document.getElementById("task-priority");
+const searchInput = document.getElementById("task-search");
 
 let currentFilter = "all";
+let searchDebounceTimer;
+let activeTasksRequest;
 
 
 // -------------------------
@@ -22,11 +25,22 @@ let currentFilter = "all";
 
 async function loadTasks() {
 
+    // Cancel an outdated search request when the user keeps typing.
+    activeTasksRequest?.abort();
+    activeTasksRequest = new AbortController();
+    const requestController = activeTasksRequest;
+    const query = new URLSearchParams();
+    const searchTerm = searchInput.value.trim();
+    if (searchTerm) {
+        query.set("search", searchTerm);
+    }
+    const requestUrl = query.size ? `${API_URL}?${query}` : API_URL;
+
     taskList.innerHTML = '<p class="loading-message">Loading tasks...</p>';
 
     try {
 
-        const response = await fetch(API_URL);
+        const response = await fetch(requestUrl, { signal: requestController.signal });
 
         if (!response.ok) {
             throw new Error("Could not retrieve tasks");
@@ -40,6 +54,15 @@ async function loadTasks() {
 
     } catch (error) {
 
+        if (error.name === "AbortError") {
+            return;
+        }
+
+        // An older request may finish after a newer one has started.
+        if (requestController !== activeTasksRequest) {
+            return;
+        }
+
         taskList.innerHTML =
             '<p class="empty-message">Unable to load tasks. Please try again.</p>';
 
@@ -47,6 +70,11 @@ async function loadTasks() {
 
     }
 }
+
+searchInput.addEventListener("input", function () {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(loadTasks, 250);
+});
 
 
 // -------------------------
