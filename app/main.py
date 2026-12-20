@@ -10,6 +10,14 @@ from .database import engine, get_db
 # Create database tables
 models.Base.metadata.create_all(bind=engine)
 
+# Add the priority column to databases created by older versions of TaskFlow.
+with engine.begin() as connection:
+    columns = connection.exec_driver_sql("PRAGMA table_info(tasks)").fetchall()
+    if columns and not any(column[1] == "priority" for column in columns):
+        connection.exec_driver_sql(
+            "ALTER TABLE tasks ADD COLUMN priority VARCHAR NOT NULL DEFAULT 'Medium'"
+        )
+
 
 # Create the FastAPI application
 app = FastAPI(
@@ -64,7 +72,8 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db)):
 
     new_task = models.Task(
         title=task.title,
-        description=task.description
+        description=task.description,
+        priority=task.priority
     )
 
     db.add(new_task)

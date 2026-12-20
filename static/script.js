@@ -11,6 +11,7 @@ const cancelButton = document.getElementById("cancel-button");
 
 const titleInput = document.getElementById("task-title");
 const descriptionInput = document.getElementById("task-description");
+const priorityInput = document.getElementById("task-priority");
 
 let currentFilter = "all";
 
@@ -91,8 +92,13 @@ function displayTasks(tasks) {
         const taskDescription = document.createElement("p");
         taskDescription.textContent = task.description || "No description provided";
 
+        const priority = document.createElement("span");
+        priority.className = `priority priority-${task.priority.toLowerCase()}`;
+        priority.textContent = `${task.priority} priority`;
+
         taskDetails.appendChild(taskTitle);
         taskDetails.appendChild(taskDescription);
+        taskDetails.appendChild(priority);
 
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
@@ -166,7 +172,8 @@ async function createTask(event) {
 
     const taskData = {
         title: titleInput.value.trim(),
-        description: descriptionInput.value.trim()
+        description: descriptionInput.value.trim(),
+        priority: priorityInput.value
     };
 
     if (!taskData.title) {
@@ -189,7 +196,12 @@ async function createTask(event) {
         });
 
         if (!response.ok) {
-            throw new Error("Could not create task");
+            const errorBody = await response.json().catch(() => null);
+            const details = errorBody?.detail;
+            const message = Array.isArray(details)
+                ? details.map(item => `${item.loc?.slice(1).join(".") || "field"}: ${item.msg}`).join("\n")
+                : details || "Could not create task";
+            throw new Error(message);
         }
 
         taskForm.reset();
@@ -204,7 +216,7 @@ async function createTask(event) {
 
     } catch (error) {
 
-        alert("Something went wrong creating your task.");
+        alert(`Could not create task: ${error.message}`);
 
         console.error(error);
 

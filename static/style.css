@@ -256,7 +256,8 @@ button {
 }
 
 .task-form input,
-.task-form textarea {
+.task-form textarea,
+.task-form select {
     width: 100%;
     padding: 12px;
     border: 1px solid #dedfe8;
@@ -266,7 +267,8 @@ button {
 }
 
 .task-form input:focus,
-.task-form textarea:focus {
+.task-form textarea:focus,
+.task-form select:focus {
     border-color: #6258e8;
 }
 
@@ -321,6 +323,30 @@ button {
     font-size: 13px;
     color: #9296a5;
     overflow-wrap: anywhere;
+}
+
+.priority {
+    display: inline-block;
+    margin-top: 9px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.priority-low {
+    color: #39744c;
+    background: #e7f5eb;
+}
+
+.priority-medium {
+    color: #936514;
+    background: #fff4df;
+}
+
+.priority-high {
+    color: #b13f3f;
+    background: #ffebeb;
 }
 
 .task-card.completed .task-details h3 {

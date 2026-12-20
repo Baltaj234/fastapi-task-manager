@@ -17,5 +17,8 @@ class Task(Base):
     # Optional description
     description = Column(String, nullable=True)
 
+    # Priority chosen when the task is created
+    priority = Column(String, nullable=False, default="Medium", server_default="Medium")
+
     # Whether the task is completed
     completed = Column(Boolean, default=False)
