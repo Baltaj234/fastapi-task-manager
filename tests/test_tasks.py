@@ -136,3 +136,82 @@ def test_delete_task(client):
     assert get_response.status_code == 404
 
 
+# Testing that a user cannot create a task with an empty title
+def test_create_task_empty_title(client):
+
+    response = client.post(
+        "/api/tasks",
+        json={
+            "title": "",
+            "description": "This should fail"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+
+    # Testing that a user cannot create a task without a title
+def test_create_task_missing_title(client):
+
+    response = client.post(
+        "/api/tasks",
+        json={
+            "description": "No title provided"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+    # Testing to see that a non existent task does not update
+def test_update_nonexistent_task(client):
+
+    response = client.put(
+        "/api/tasks/999",
+        json={
+            "title": "Updated title"
+        }
+    )
+
+    assert response.status_code == 404
+
+
+# Testing to see that a non existent task cannot be deleted
+def test_delete_nonexistent_task(client):
+
+    response = client.delete("/api/tasks/999")
+
+    assert response.status_code == 404
+
+
+
+    # Testing to see if completed tasks are filtered
+def test_filter_completed_tasks(client):
+
+    # Create two tasks
+    client.post("/api/tasks", json={
+        "title": "Completed task",
+        "description": "Finished"
+    })
+
+    client.post("/api/tasks", json={
+        "title": "Pending task",
+        "description": "Not finished"
+    })
+
+    # Mark the first task as completed
+    client.put("/api/tasks/1", json={
+        "completed": True
+    })
+
+    # Retrieve completed tasks only
+    response = client.get("/api/tasks?completed=true")
+
+    assert response.status_code == 200
+
+    tasks = response.json()
+
+    assert len(tasks) == 1
+    assert tasks[0]["title"] == "Completed task"
+    assert tasks[0]["completed"] is True
